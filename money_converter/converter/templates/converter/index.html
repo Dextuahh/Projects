@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<title>Money Converter</title>
+	<style>
+		body { font-family: Arial, sans-serif; max-width: 720px; margin: 2rem auto; }
+		form { display:flex; gap:8px; align-items:center; }
+		input[type="number"]{ width:120px }
+		.result { margin-top:1rem; padding:1rem; background:#f0f8ff; border:1px solid #d0e4ff }
+		.error { margin-top:1rem; padding:1rem; background:#ffecec; border:1px solid #ffbdbd }
+	</style>
+</head>
+<body>
+	<h1>Money Converter</h1>
+
+	{% if error %}
+		<div class="error">{{ error }}</div>
+	{% endif %}
+
+	<form method="post" action="{% url 'converter:convert' %}">
+		{% csrf_token %}
+		<label>Amount <input type="number" step="any" name="amount" value="{{ amount|default_if_none:'' }}" required></label>
+
+		<label>From
+			<select name="from">
+				{% for code in rates %}
+					<option value="{{ code }}" {% if code == from_currency %}selected{% endif %}>{{ code }}</option>
+				{% endfor %}
+			</select>
+		</label>
+
+		<label>To
+			<select name="to">
+				{% for code in rates %}
+					<option value="{{ code }}" {% if code == to_currency %}selected{% endif %}>{{ code }}</option>
+				{% endfor %}
+			</select>
+		</label>
+
+		<button type="submit">Convert</button>
+	</form>
+
+	{% if result is not None %}
+		<div class="result">
+			{{ amount }} {{ from_currency }} = <strong>{{ result }} {{ to_currency }}</strong>
+		</div>
+	{% endif %}
+
+	<hr />
+	<p>Rates are static demo values. For production, integrate a live FX API.</p>
+</body>
+</html>
+
